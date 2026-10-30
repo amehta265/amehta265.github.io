@@ -181,9 +181,15 @@ section.blk + section.blk{border-top:1px solid var(--line)}
 /* single tall figure pair (portrait photos) */
 .duo.tall figure img,.duo.tall figure video{width:100%;aspect-ratio:3/4;object-fit:cover}
 .zoom{cursor:zoom-in}
-/* lab notes */
+/* blog */
 .post .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--fg-3)}
 .post .card-body p{max-width:68ch}
+.embed{position:relative;aspect-ratio:16/9;background:#000;line-height:0}
+.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.post ul.layers{list-style:none;padding:0;margin:18px 0 0;max-width:68ch}
+.post ul.layers li{padding:10px 0 10px 18px;border-top:1px solid var(--line);position:relative}
+.post ul.layers li::before{content:"";position:absolute;left:0;top:19px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.post ul.layers b{color:var(--fg);font-weight:600}
 .post .pull{font-family:var(--display);font-size:clamp(1.25rem,2.4vw,1.6rem);color:var(--fg);line-height:1.3;
   letter-spacing:-.015em;border-left:2px solid var(--accent);padding-left:18px;margin:26px 0;max-width:40ch}
 
@@ -359,7 +365,7 @@ footer .shell{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap
     <nav id="navlinks">
       <a href="#about">About</a>
       <a href="#research">Research</a>
-      <a href="#notes">Notes</a>
+      <a href="#blog">Blog</a>
       <a href="#projects">Projects</a>
       <a href="#experience">Experience</a>
       <a href="#stack">Stack</a>
@@ -435,8 +441,8 @@ footer .shell{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap
         <p>
           I now pursue research at the <b>RAIL Lab</b> with Prof. Sonia Chernova. I build a VLM task
           planner that helps household robots, a Stretch 4 and a Sprout humanoid, carry out long,
-          multi-step tasks and recover when a step fails. I also keep notes on this work. You can read
-          more blog entries <a href="#notes">here</a>. I also co-authored a post on the
+          multi-step tasks and recover when a step fails. I also write about this work. You can read
+          my blog posts <a href="#blog">here</a>. I also co-authored a post on the
           <a href="https://www.gt-rail.com/blog/astra-beyond-tabletop/" target="_blank" rel="noopener">RAIL Lab blog</a>
           about a general-purpose model that controls Stretch 4 with no robot-specific training.
         </p>
@@ -607,7 +613,7 @@ footer .shell{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap
           </div>
           <div class="links">
             <a href="https://github.com/amehta265/conductor_planner" target="_blank" rel="noopener">Code</a>
-            <a href="#notes">Lab notes</a>
+            <a href="#blog">Blog post</a>
           </div>
         </div>
       </article>
@@ -813,14 +819,102 @@ footer .shell{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap
   </div>
 </section>
 
-<!-- ================= LAB NOTES ================= -->
-<section class="blk" id="notes">
+<!-- ================= BLOG ================= -->
+<section class="blk" id="blog">
   <div class="shell">
-    <div class="eyebrow"><b>03</b> — Lab Notes</div>
+    <div class="eyebrow"><b>03</b> — Blog</div>
     <div class="head rv">
-      <h2>A glass, a fridge,<br>and two robots.</h2>
-      <p>Notes from my first semester building household autonomy in the RAIL Lab.</p>
+      <h2>Two labs,<br>three robots.</h2>
+      <p>Posts from my first semester in the RAIL Lab and the Borg Lab.</p>
     </div>
+
+    <article class="card post rv">
+      <div class="card-body">
+        <div class="kicker">October 2026 · Borg Lab · Prof. Frank Dellaert</div>
+        <h3 style="margin-top:12px">DayDreamer on a real Unitree A1</h3>
+        <p>
+          DayDreamer is a 2022 paper from UC Berkeley. It trains a robot in the real world, with no
+          simulator. The robot learns a world model: a network that predicts what happens next.
+          Then it practices inside its own predictions, its “dreams”, while the real robot keeps
+          moving. In the paper, an A1 robot dog learns to roll over, stand up, and walk in about
+          one hour.
+        </p>
+        <p>
+          This fall I recreated that setup in the Borg Lab. The original code is in TensorFlow.
+          The lab started a PyTorch port of the learner. I built the A1 task on top of it in
+          MuJoCo, matched it to the official settings, and then put the same code on our
+          physical A1.
+        </p>
+      </div>
+      <div class="shot">
+        <div class="embed">
+          <iframe src="https://www.youtube-nocookie.com/embed/9w298wygUEA" title="DayDreamer on a real Unitree A1"
+                  loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="cap">DayDreamer on the physical A1 in the Borg Lab.</div>
+      </div>
+      <div class="card-body">
+        <div class="sub">Safety first, learning second</div>
+        <p>
+          A policy that learns from zero starts by flailing. On a real robot, one bad flail can
+          break a motor. So every command goes through a safety controller before it reaches the
+          motors. The controller runs in its own process, on its own CPU core, every 2 ms.
+        </p>
+        <ul class="layers">
+          <li><b>Keep-out band.</b> Joint targets never come close to a hardware stop.</li>
+          <li><b>Speed brake.</b> At high speed, the motor can only slow a joint. It cannot push it faster.</li>
+          <li><b>Torque window.</b> Torque stays at or below 31 N·m. The motor limit is 33.5 N·m.</li>
+          <li><b>Watchdog.</b> It trips on a joint at a stop, too much speed, heat above 55 °C, a
+            packet older than 50 ms, or a bad action. The motors then go to damping, so the robot
+            sinks slowly and does not fall.</li>
+        </ul>
+        <p>
+          I also added parts the original code did not have: an e-stop on the remote, a 2 s soft
+          start, damping on exit or crash, and a stop if training freezes for more than 2 s. I
+          bring the robot up in stages. First it hangs on a stand at 10 N·m. Then it stands at
+          20 N·m. Only then does it get the full 31 N·m.
+        </p>
+        <div class="metrics">
+          <div><div class="n">500 Hz</div><div class="l">Safety controller</div></div>
+          <div><div class="n">31 N·m</div><div class="l">Torque cap</div></div>
+          <div><div class="n">50 ms</div><div class="l">Packet age limit</div></div>
+        </div>
+        <p class="pull">Most of my bugs were not in the network. They were in the network cable.</p>
+        <div class="sub">What the robot taught me about networking</div>
+        <p>
+          The A1 talks over Ethernet with UDP packets, 500 times each second. My laptop runs the
+          learner in WSL2 on Windows, and that path adds delay. Most replies took about 2 ms. Some
+          took 31 ms. During a gap, the robot holds its last command. So I measured the delay
+          often and set the packet age limit to 50 ms.
+        </p>
+        <p>
+          Then the USB Ethernet adapter kept resetting when I gave it to WSL2. So I wrote a small
+          UDP relay that runs on Windows. Windows keeps the adapter, and the relay passes the
+          packets both ways. The robot does not see a difference.
+        </p>
+        <p>
+          The hardware had lessons too. For about 12 s after power-on, the A1 reports every joint
+          at exactly zero. Sometimes a joint reads one full motor turn off. Now training waits for
+          real readings and checks the pose before it starts.
+        </p>
+        <p>
+          Coming from software, I thought of a slow network as an annoyance. On a robot, a slow
+          packet is a safety problem. This project taught me to treat timing as part of the
+          control loop.
+        </p>
+        <div class="tags">
+          <span class="tag">World Models</span><span class="tag">Model-Based RL</span>
+          <span class="tag">DreamerV2</span><span class="tag">Unitree A1</span>
+          <span class="tag">MuJoCo</span><span class="tag">Robot Safety</span><span class="tag">UDP Networking</span>
+        </div>
+        <div class="links">
+          <a href="https://youtu.be/9w298wygUEA" target="_blank" rel="noopener">Watch on YouTube</a>
+          <a href="https://arxiv.org/abs/2206.14176" target="_blank" rel="noopener">DayDreamer paper</a>
+          <a href="https://borg.cc.gatech.edu/" target="_blank" rel="noopener">Borg Lab</a>
+        </div>
+      </div>
+    </article>
 
     <article class="card post rv">
       <div class="card-body">
@@ -935,7 +1029,7 @@ footer .shell{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap
         <p>
           Coming from software, I thought the hard part would be the code. Mostly it is not. It is
           the gap between what the robot thinks happened and what actually happened. Closing that
-          gap is the part I like most. More notes soon.
+          gap is the part I like most. More posts soon.
         </p>
         <div class="tags">
           <span class="tag">Vision-Language Models</span><span class="tag">Task Planning</span>
